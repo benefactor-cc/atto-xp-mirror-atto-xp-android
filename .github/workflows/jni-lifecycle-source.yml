@@ -27,7 +27,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 tests/jni_lifecycle_source_test.py 2>&1 | tee .jni-lifecycle.log
+          rustc --edition=2021 -D warnings tests/jni_lifecycle_source_test.rs -o .build/jni-lifecycle-test
+          ./.build/jni-lifecycle-test 2>&1 | tee .jni-lifecycle.log
           grep -Fx 'ATTOXP_JNI_HOST_REF_MUTANT_CAUGHT' .jni-lifecycle.log
           grep -Fx 'ATTOXP_ANDROID_DRAIN_AFTER_DESTROY_MUTANT_CAUGHT' .jni-lifecycle.log
       - name: Preserve evidence category

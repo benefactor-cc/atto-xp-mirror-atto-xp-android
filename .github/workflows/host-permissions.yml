@@ -59,7 +59,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 tests/android_node_adapter_source_test.py 2>&1 | tee .build/node-adapter-source.log
+          rustc --edition=2021 -D warnings tests/android_node_adapter_source_test.rs -o .build/node-adapter-test
+          ./.build/node-adapter-test 2>&1 | tee .build/node-adapter-source.log
           grep -Fx 'ATTOXP_ANDROID_NODE_CREATE_GUARD_MUTANT_CAUGHT' .build/node-adapter-source.log
           grep -Fx 'ATTOXP_ANDROID_NODE_PARTIAL_PUBLICATION_MUTANT_CAUGHT' .build/node-adapter-source.log
           grep -Fx 'ATTOXP_ANDROID_NODE_INDEX_GUARD_MUTANT_CAUGHT' .build/node-adapter-source.log
@@ -67,7 +68,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 tests/android_emulator_lifecycle_workflow_test.py 2>&1 | tee .build/android-emulator-stress-policy.log
+          rustc --edition=2021 -D warnings tests/android_emulator_lifecycle_workflow_test.rs -o .build/emulator-stress-test
+          ./.build/emulator-stress-test 2>&1 | tee .build/android-emulator-stress-policy.log
           grep -Fx 'AXP_ANDROID_EMULATOR_STRESS_POLICY_SOURCE_PASS' .build/android-emulator-stress-policy.log
           for name in missing-crash-buffer missing-lifecycle-artifact missing-cold-start cold-start-after-launch two-runs-not-twelve missing-destroy-witness missing-final-fatal-scan missing-per-cycle-fatal-scan; do
             grep -Fx "AXP_ANDROID_EMULATOR_STRESS_POLICY_MUTANT_CAUGHT name=$name" .build/android-emulator-stress-policy.log

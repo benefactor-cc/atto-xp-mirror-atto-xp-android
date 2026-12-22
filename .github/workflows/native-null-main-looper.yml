@@ -41,15 +41,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .build/mutated
-          python3 - <<'PY'
-          from pathlib import Path
-          original=Path('native/AttoXPSceneGate.kt').read_text()
-          start=('        val main = Looper.getMainLooper() ?: return false' + chr(10) +
-                 '        return Looper.myLooper() === main')
-          assert original.count(start)==1, 'source guard drift'
-          Path('.build/mutated/AttoXPSceneGate.kt').write_text(
-              original.replace(start, '        return Looper.myLooper() == Looper.getMainLooper()'))
-          PY
+          test "$(grep -F -c 'return Looper.myLooper() === main' native/AttoXPSceneGate.kt)" = 1
+          cp native/AttoXPSceneGate.kt .build/mutated/AttoXPSceneGate.kt
+          perl -0777 -pi -e 's/        val main = Looper\.getMainLooper\(\) \?: return false\n        return Looper\.myLooper\(\) === main/        return Looper.myLooper() == Looper.getMainLooper()/' .build/mutated/AttoXPSceneGate.kt
+          grep -Fq 'return Looper.myLooper() == Looper.getMainLooper()' .build/mutated/AttoXPSceneGate.kt
           kotlinc .build/mutated/AttoXPSceneGate.kt \
             tests/formal-null-looper/android/os/Looper.kt \
             tests/formal-null-looper/NullMainLooperGateTest.kt \
