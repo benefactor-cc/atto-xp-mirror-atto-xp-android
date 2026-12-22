@@ -59,6 +59,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p .build
           rustc --edition=2021 -D warnings tests/android_node_adapter_source_test.rs -o .build/node-adapter-test
           ./.build/node-adapter-test 2>&1 | tee .build/node-adapter-source.log
           grep -Fx 'ATTOXP_ANDROID_NODE_CREATE_GUARD_MUTANT_CAUGHT' .build/node-adapter-source.log
@@ -68,6 +69,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p .build
           rustc --edition=2021 -D warnings tests/android_emulator_lifecycle_workflow_test.rs -o .build/emulator-stress-test
           ./.build/emulator-stress-test 2>&1 | tee .build/android-emulator-stress-policy.log
           grep -Fx 'AXP_ANDROID_EMULATOR_STRESS_POLICY_SOURCE_PASS' .build/android-emulator-stress-policy.log
