@@ -7,6 +7,26 @@ Kotlin/Android Views and JNI bridge for compiled AttoLang guest code.
 
 ## Scope
 
+## Strict compiler-generated IR input
+
+For compiler-backed Android Emulator verification, pass explicit absolute IR
+paths, original compiler source/digest evidence, and a locally verified guest
+SHA-256:
+
+```sh
+AXP_REQUIRE_PINNED_GUEST=1 \
+AXP_GUEST_LL=/absolute/path/to/counter.ll \
+AXP_GUEST_LL_SHA256=<64-lowercase-hex-SHA256> \
+AXP_APP_NAME=counter AXP_ACTION=smoke bash scripts/build.sh
+```
+
+The build checks the actual IR bytes before Gradle/NDK compilation and again
+afterward; missing or mismatched inputs cannot quietly revert to committed IR.
+`bash tests/pinned_guest_ir.test.sh` runs adversarial admission tests without
+an SDK. This is local byte verification, not an authenticated compiler or
+physical-device attestation.
+
+
 Main Looper-only view mutations, lifecycle rotation/resume, JNI local/global reference safety, capability and permission revocation.
 
 ## First AttoLang source

@@ -6,6 +6,8 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd -P)"
 app="${AXP_APP_NAME:-counter}"
 action="${AXP_ACTION:-build}"
+# Strict consumer mode refuses implicit vendored IR and verifies exact bytes.
+bash "$root/scripts/verify-pinned-guest.sh"
 gradle_version=8.10.2
 gradle_home="$root/.build/gradle-$gradle_version"
 
@@ -24,6 +26,8 @@ args=(-p "$root" --no-daemon --console=plain ":app:assembleDebug" "-PaxpApp=$app
 [ -n "${AXP_GUEST_LL:-}" ] && args+=("-PaxpGuestLl=$AXP_GUEST_LL")
 [ -n "${AXP_SMOKE_C:-}" ] && args+=("-PaxpSmokeC=$AXP_SMOKE_C")
 "$gradle_home/bin/gradle" "${args[@]}"
+# Recheck the exact compiler guest bytes after the platform build.
+bash "$root/scripts/verify-pinned-guest.sh"
 apk="$root/app/build/outputs/apk/debug/app-debug.apk"
 out="${AXP_OUT:-$root/.build/android/$app}"
 mkdir -p "$out"
